@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 KEISHI YONEZAWA
+# SPDX-License-Identifier: BSD-3-Clause
+
 from setuptools import find_packages, setup
 
 package_name = 'ad_revenue_estimator'
@@ -13,7 +16,7 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='keishiy',
+    maintainer='KEISHI YONEZAWA',
     maintainer_email='Keishi1015@users.noreply.github.com',
     description='A ROS 2 package for estimating advertising revenue.',
     license='BSD-3-Clause',
@@ -22,9 +25,9 @@ setup(
             'pytest',
         ],
     },
-entry_points={
-    'console_scripts': [
-        'revenue_estimator = ad_revenue_estimator.revenue_estimator:main',
-    ],
-},
+    entry_points={
+        'console_scripts': [
+            'revenue_estimator = ad_revenue_estimator.revenue_estimator:main',
+        ],
+    },
 )

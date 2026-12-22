@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Keishi1015
+# SPDX-FileCopyrightText: 2026 KEISHI YONEZAWA
 # SPDX-License-Identifier: BSD-3-Clause
 
 import rclpy
