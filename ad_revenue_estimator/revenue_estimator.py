@@ -1,10 +1,11 @@
 # SPDX-FileCopyrightText: 2026 KEISHI YONEZAWA
 # SPDX-License-Identifier: BSD-3-Clause
+
 from collections import deque
+
 import rclpy
 from rclpy.node import Node
-from std_msgs.msg import Int32, Float64
-
+from std_msgs.msg import Float64, Int32
 
 class RevenueEstimator(Node):
 
@@ -91,6 +92,7 @@ class RevenueEstimator(Node):
         forecast_msg = Float64()
         forecast_msg.data = forecast
         self.forecast_publisher.publish(forecast_msg)
+
 
 def main(args=None):
     rclpy.init(args=args)
