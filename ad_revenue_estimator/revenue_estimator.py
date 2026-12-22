@@ -11,8 +11,16 @@ class RevenueEstimator(Node):
     def __init__(self):
         super().__init__('revenue_estimator')
 
-        self.ecpm = 300.0
-        self.ads_per_minute = 1.0
+        self.declare_parameter('ecpm', 300.0)
+        self.declare_parameter('ads_per_minute', 1.0)
+
+        self.ecpm = self.get_parameter('ecpm').value
+        self.ads_per_minute = self.get_parameter('ads_per_minute').value
+
+        self.get_logger().info(
+            f'eCPM: {self.ecpm} 円, '
+            f'広告頻度: {self.ads_per_minute} 回/分'
+        )
         self.active_users = 0
         self.total_revenue = 0.0
 
