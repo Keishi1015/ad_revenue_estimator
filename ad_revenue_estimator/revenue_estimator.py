@@ -3,13 +3,18 @@
 
 import rclpy
 from rclpy.node import Node
-from std_msgs.msg import Int32
+from std_msgs.msg import Int32, Float64
 
 
 class RevenueEstimator(Node):
 
     def __init__(self):
         super().__init__('revenue_estimator')
+
+        self.ecpm = 300.0
+        self.ads_per_minute = 1.0
+        self.active_users = 0
+        self.total_revenue = 0.0
 
         self.subscription = self.create_subscription(
             Int32,
@@ -18,8 +23,33 @@ class RevenueEstimator(Node):
             10
         )
 
+        self.publisher = self.create_publisher(
+            Float64,
+            'ad_revenue',
+            10
+        )
+
+        self.timer = self.create_timer(
+            1.0,
+            self.timer_callback
+        )
+
     def listener_callback(self, msg):
-        self.get_logger().info(f'現在の利用人数: {msg.data}')
+        self.active_users = msg.data
+        self.get_logger().info(f'利用人数: {self.active_users}')
+
+    def timer_callback(self):
+        revenue = (
+            self.active_users
+            * (self.ads_per_minute / 60)
+            * self.ecpm / 1000
+        )
+
+        self.total_revenue += revenue
+
+        msg = Float64()
+        msg.data = self.total_revenue
+        self.publisher.publish(msg)
 
 
 def main(args=None):
