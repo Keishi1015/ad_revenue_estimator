@@ -16,7 +16,17 @@ class RevenueEstimator(Node):
 
         self.ecpm = self.get_parameter('ecpm').value
         self.ads_per_minute = self.get_parameter('ads_per_minute').value
+        if self.ecpm < 0:
+            self.get_logger().error(
+                '広告単価が無効なため初期値300.0を使用します'
+            )
+            self.ecpm = 300.0
 
+        if self.ads_per_minute < 0:
+            self.get_logger().error(
+                '広告頻度が無効なため初期値1.0を使用します'
+            )
+            self.ads_per_minute = 1.0
         self.get_logger().info(
             f'eCPM: {self.ecpm} 円, '
             f'広告頻度: {self.ads_per_minute} 回/分'
@@ -49,9 +59,14 @@ class RevenueEstimator(Node):
         )
 
     def listener_callback(self, msg):
+        if msg.data < 0:
+            self.get_logger().warn(
+                f'無効な利用人数を受信しました: {msg.data}'
+            )
+            return
+
         self.active_users = msg.data
         self.get_logger().info(f'利用人数: {self.active_users}')
-
 
     def timer_callback(self):
         revenue = (
