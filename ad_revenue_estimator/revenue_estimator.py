@@ -7,6 +7,7 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import Float64, Int32
 
+
 class RevenueEstimator(Node):
 
     def __init__(self):
