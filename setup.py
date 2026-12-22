@@ -22,8 +22,9 @@ setup(
             'pytest',
         ],
     },
-    entry_points={
-        'console_scripts': [
-        ],
-    },
+entry_points={
+    'console_scripts': [
+        'revenue_estimator = ad_revenue_estimator.revenue_estimator:main',
+    ],
+},
 )
