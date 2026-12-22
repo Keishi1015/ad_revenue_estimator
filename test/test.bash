@@ -65,6 +65,27 @@ for before, after in zip(values, values[1:]):
 print('収益計算テスト成功')
 PY
 
+# 予測収益を確認
+timeout 15s ros2 topic echo --once /revenue_forecast \
+    std_msgs/msg/Float64 > "$LOG_DIR/forecast.txt"
+
+python3 - "$LOG_DIR/forecast.txt" <<'PY'
+import math
+import sys
+
+with open(sys.argv[1]) as file:
+    for line in file:
+        if line.startswith('data:'):
+            value = float(line.split(':')[1])
+            break
+    else:
+        raise AssertionError('予測収益を受信できませんでした')
+
+assert math.isfinite(value) and value > 0, '予測収益が無効です'
+
+print('予測収益テスト成功')
+PY
+
 # 異常値を送信
 timeout 15s ros2 topic pub --once /active_users \
     std_msgs/msg/Int32 "{data: -5}"
