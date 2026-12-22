@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 KEISHI YONEZAWA
 # SPDX-License-Identifier: BSD-3-Clause
-
+from collections import deque
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import Int32, Float64
@@ -23,6 +23,7 @@ class RevenueEstimator(Node):
         )
         self.active_users = 0
         self.total_revenue = 0.0
+        self.revenue_history = deque(maxlen=60)
 
         self.subscription = self.create_subscription(
             Int32,
@@ -36,6 +37,11 @@ class RevenueEstimator(Node):
             'ad_revenue',
             10
         )
+        self.forecast_publisher = self.create_publisher(
+            Float64,
+            'revenue_forecast',
+            10
+        )
 
         self.timer = self.create_timer(
             1.0,
@@ -45,6 +51,7 @@ class RevenueEstimator(Node):
     def listener_callback(self, msg):
         self.active_users = msg.data
         self.get_logger().info(f'利用人数: {self.active_users}')
+
 
     def timer_callback(self):
         revenue = (
@@ -58,7 +65,17 @@ class RevenueEstimator(Node):
         msg = Float64()
         msg.data = self.total_revenue
         self.publisher.publish(msg)
+        self.revenue_history.append(revenue)
 
+        average_revenue = (
+            sum(self.revenue_history) / len(self.revenue_history)
+        )
+
+        forecast = average_revenue * 86400
+
+        forecast_msg = Float64()
+        forecast_msg.data = forecast
+        self.forecast_publisher.publish(forecast_msg)
 
 def main(args=None):
     rclpy.init(args=args)
